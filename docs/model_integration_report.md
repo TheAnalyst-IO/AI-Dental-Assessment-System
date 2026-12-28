@@ -51,9 +51,14 @@ Measured on `1280×960` RGB PNG at `imgsz=640`, `conf=0.25`, `iou=0.45`, `device
 
 ---
 
-## 5. Remaining Limitations
+## 5. Phase 8.6 PDF & UI Corrections Applied
 
-- **Genuine clinical photograph visual check:** No real intraoral dental photograph was present in the local project (and per rules we did not scrape random web photos or touch unrelated personal images in `Downloads`). The live unmocked E2E pipeline was verified using a synthetic non-clinical PNG (`phase8_1_synthetic_test.png`), confirming `0` detections handled honestly (*does NOT indicate a healthy mouth*). Upload a real dental photograph via `http://localhost:5173/assessment` to inspect live `D`/`d` bounding boxes.
-- **Disk space:** `C:` has **`0.54 GB` free**; avoid large downloads on `C:`.
-- **Minor PDF page-break polish:** Heading *"Educational Treatment-Planning Information"* can sit near the bottom of page 1 when both original and annotated images are embedded; add `keepWithNext=True` in a future cosmetic pass.
+- **PDF decay-stage / treatment-planning removal:** Removed automatic case-linked `"Educational Treatment-Planning Information (Non-Prescriptive)"` and `"Possible Early-Stage Decay — Educational Information"` sections from [report_service.py](../backend/app/services/report_service.py) (previously visible in `CASE-2026-52B728E4`). Enforced via regression assertions in `backend/tests/test_pdf_phase8_3.py`.
+- **`D`/`d` casing preservation:** Removed Tailwind `uppercase` from KPI labels in `AssessmentPage.tsx` so `Class d (Prim.)` displays lowercase `d`; aligned `D / d` order in `DashboardPage.tsx` and `verifiedResearch.ts`.
+- **Stale helper text & Research page:** Updated `AssessmentPage.tsx`, `DashboardPage.tsx`, `ReportsPage.tsx`, `SettingsPage.tsx`, and `ResearchPage.tsx` to reflect the trained `baseline_phase7` YOLOv8s model with test and Phase 8.4 validation metrics kept strictly separate.
+- **Disk safety:** `C:` has `~0.46 GB` free (`D:` `2.32 GB`, `E:` `2.20 GB`). Use `E:\dental_tmp\` for temporary outputs and test caches.
+
+## 6. Remaining Limitations
+
+- **Genuine clinical photograph visual check:** No unannotated `clean_dataset/valid/` photograph is stored locally (`phase8_real_dental_samples.zip` awaits transfer from Colab). Do not use test data for tuning.
 - **Licensing:** Ultralytics YOLOv8 (`8.4.262`) is licensed under **AGPL-3.0**; review [model_license.md](model_license.md) before distribution.

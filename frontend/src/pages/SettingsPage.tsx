@@ -112,7 +112,7 @@ export function SettingsPage() {
               <div className="flex justify-between">
                 <dt className="text-slate-500">Evaluation Metrics</dt>
                 <dd className="text-xs text-slate-500">
-                  {model?.evaluation_metrics ? 'Available' : 'Withheld until real evaluation'}
+                  {model?.evaluation_metrics ? 'Verified Phase 7 metrics loaded' : 'Not loaded (model unavailable)'}
                 </dd>
               </div>
             </dl>

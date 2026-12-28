@@ -21,6 +21,7 @@ from reportlab.lib.units import cm
 from reportlab.platypus import (
     HRFlowable,
     Image as RLImage,
+    KeepTogether,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
@@ -41,7 +42,6 @@ from app.models import (
     Assessment,
     Case,
     GeneratedReport,
-    TreatmentInformation,
     UploadedImage,
 )
 from app.services.image_service import get_image_file_path
@@ -51,7 +51,7 @@ def _safe_text(value: Optional[str]) -> str:
     return escape((value or "").strip())
 
 
-def _build_rl_image(image_path: Path, max_width: float = 12.0 * cm, max_height: float = 5.4 * cm) -> Optional[RLImage]:
+def _build_rl_image(image_path: Path, max_width: float = 11.5 * cm, max_height: float = 4.6 * cm) -> Optional[RLImage]:
     """Convert stored image to a bounded ReportLab flowable safely in memory."""
     try:
         with Image.open(image_path) as img:
@@ -118,23 +118,10 @@ def generate_case_pdf_report(
     if selected_image is None and case.images:
         selected_image = sorted(case.images, key=lambda i: i.uploaded_at, reverse=True)[0]
 
-    # Select educational treatment info safely if requested or linked via virtual case.
-    edu_key = condition_key
-    if not edu_key and case.virtual_case is not None:
-        edu_key = case.virtual_case.condition_category
-    treatment_info: Optional[TreatmentInformation] = None
-    if edu_key:
-        treatment_info = (
-            db.query(TreatmentInformation)
-            .filter(TreatmentInformation.condition_key == edu_key)
-            .first()
-        )
-    if treatment_info is None:
-        treatment_info = (
-            db.query(TreatmentInformation)
-            .filter(TreatmentInformation.condition_key == "early_caries")
-            .first()
-        )
+    # NOTE (Phase 8.6.1): Do NOT attach case-linked decay-stage or treatment-planning
+    # sections to generated assessment PDFs; the YOLOv8s model does not classify decay
+    # stage, severity, lesion depth, or treatment requirements.
+    _ = condition_key  # retained strictly for backward request-schema compatibility
 
     has_real_ai = bool(
         assessment is not None
@@ -203,9 +190,10 @@ def generate_case_pdf_report(
     story.append(HRFlowable(width="100%", thickness=1.5, color=sky, spaceAfter=10))
 
     # Case summary table
+    cell_style = ParagraphStyle("Cell", parent=styles["Normal"], fontSize=8.3, leading=11, textColor=navy)
     meta_rows = [
-        ["Case Reference ID", _safe_text(case.case_reference), "Report Date (UTC)", now_utc.strftime("%Y-%m-%d %H:%M UTC")],
-        ["Case Title", _safe_text(case.title), "Case Status", _safe_text(case.status.upper())],
+        ["Case Reference ID", Paragraph(_safe_text(case.case_reference), cell_style), "Report Date (UTC)", now_utc.strftime("%Y-%m-%d %H:%M UTC")],
+        ["Case Title", Paragraph(_safe_text(case.title), cell_style), "Case Status", _safe_text(case.status.upper())],
         [
             "AI Assessment Status",
             "Completed (Real Model)" if has_real_ai else "Model Not Yet Available",
@@ -213,7 +201,7 @@ def generate_case_pdf_report(
             _safe_text(assessment.model_version.version) if (has_real_ai and assessment and assessment.model_version) else "None (untrained)",
         ],
     ]
-    meta_table = Table(meta_rows, colWidths=[3.4 * cm, 5.4 * cm, 3.4 * cm, 4.8 * cm])
+    meta_table = Table(meta_rows, colWidths=[3.5 * cm, 5.7 * cm, 3.3 * cm, 4.5 * cm])
     meta_table.setStyle(
         TableStyle(
             [
@@ -321,7 +309,7 @@ def generate_case_pdf_report(
                 conf_str = f"{float(conf) * 100:.1f}%" if conf is not None else "N/A"
                 bbox = det.get("bbox_xyxy") or det.get("bbox") or []
                 det_rows.append([_safe_text(lbl), meaning, conf_str, _safe_text(str(bbox))])
-            det_table = Table(det_rows, colWidths=[1.6 * cm, 7.6 * cm, 2.6 * cm, 5.2 * cm])
+            det_table = Table(det_rows, colWidths=[1.4 * cm, 7.3 * cm, 3.1 * cm, 5.2 * cm])
             det_table.setStyle(
                 TableStyle(
                     [
@@ -382,27 +370,6 @@ def generate_case_pdf_report(
             )
         )
 
-    # Educational Treatment Planning Section
-    if treatment_info is not None:
-        story.append(Paragraph("Educational Treatment-Planning Information (Non-Prescriptive)", h2_style))
-        story.append(Paragraph(f"<b>{_safe_text(treatment_info.title)}</b>", body_style))
-        story.append(Paragraph(_safe_text(treatment_info.overview), body_style))
-        story.append(Spacer(1, 3))
-        story.append(Paragraph("<b>General Care Considerations:</b>", body_style))
-        for item in treatment_info.general_care_options:
-            story.append(Paragraph(f"&bull; {_safe_text(item)}", small_style))
-        story.append(Spacer(1, 3))
-        story.append(Paragraph("<b>Possible Pathway for Professional Dental Evaluation:</b>", body_style))
-        for item in treatment_info.professional_pathway:
-            story.append(Paragraph(f"&bull; {_safe_text(item)}", small_style))
-        story.append(Spacer(1, 2))
-        story.append(
-            Paragraph(
-                f"<i>Source: {_safe_text(treatment_info.source_name)} ({_safe_text(treatment_info.source_url)})</i>",
-                small_style,
-            )
-        )
-
     # Case Notes
     story.append(Paragraph("Reviewer Notes", h2_style))
     if case.notes:
@@ -418,18 +385,7 @@ def generate_case_pdf_report(
     else:
         story.append(Paragraph("No notes recorded for this case.", small_style))
 
-    # Dataset & Disclaimer Footer
-    story.append(Paragraph("Dataset Reference &amp; Important Clinical Disclaimer", h2_style))
-    story.append(
-        Paragraph(
-            "Candidate research dataset: Annotated Intraoral Image Dataset for Dental Caries Detection "
-            "(Ahmed et al., Scientific Data 2025, DOI: 10.1038/s41597-025-05647-9; Zenodo DOI: "
-            "10.5281/zenodo.14827784, License: CC BY 4.0). Object-detection labels: d = primary tooth "
-            "with visible decay; D = permanent tooth with visible decay.",
-            small_style,
-        )
-    )
-    story.append(Spacer(1, 6))
+    # Dataset & Disclaimer Footer (kept together so heading and box never split across pages)
     disclaimer_box = Table(
         [[Paragraph(f"<b>IMPORTANT DISCLAIMER:</b> {_safe_text(CLINICAL_DISCLAIMER)}", disclaimer_style)]],
         colWidths=[17.0 * cm],
@@ -446,7 +402,24 @@ def generate_case_pdf_report(
             ]
         )
     )
-    story.append(disclaimer_box)
+    story.append(
+        KeepTogether(
+            [
+                Paragraph("Dataset Reference &amp; Important Clinical Disclaimer", h2_style),
+                Paragraph(
+                    "Dataset: Annotated Intraoral Image Dataset for Dental Caries Detection "
+                    "(Ahmed et al., Scientific Data 2025, DOI: 10.1038/s41597-025-05647-9; Zenodo DOI: "
+                    "10.5281/zenodo.14827784, Dataset License: CC BY 4.0). Object-detection class mapping: "
+                    "D = permanent-tooth category; d = primary-tooth category. "
+                    "Model software framework: Ultralytics YOLOv8s "
+                    "(software license: AGPL-3.0 or applicable commercial license).",
+                    small_style,
+                ),
+                Spacer(1, 6),
+                disclaimer_box,
+            ]
+        )
+    )
 
     doc.build(story)
     pdf_bytes = pdf_buffer.getvalue()

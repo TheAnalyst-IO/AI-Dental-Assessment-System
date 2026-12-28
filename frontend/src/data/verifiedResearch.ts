@@ -68,12 +68,14 @@ export const DATASET_METADATA = {
   declaredImageCount: '6,313 intraoral RGB photographs',
   task: 'Object detection (bounding boxes around teeth with visible decay)',
   labels: [
-    { code: 'd', meaning: 'Primary tooth with visible decay (suspected affected tooth)' },
-    { code: 'D', meaning: 'Permanent tooth with visible decay (suspected affected tooth)' },
+    { code: 'D', meaning: 'Permanent-tooth category (class ID 0; possible affected-tooth region)' },
+    { code: 'd', meaning: 'Primary-tooth category (class ID 1; possible affected-tooth region)' },
   ],
   doesNotProvide: [
+    'Confirmed dental diagnosis',
     'Disease severity grading (e.g., early vs. advanced / ICDAS scores)',
-    'Exact pixel-level lesion segmentation masks',
+    'Exact pixel-level lesion segmentation masks or cavity boundaries',
+    'Lesion depth or disease progression prediction',
     'FDI tooth numbering (11–48)',
     'Clinical treatment requirements or prescriptions',
   ],

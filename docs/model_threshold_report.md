@@ -1,37 +1,44 @@
 # Model Confidence Threshold Report (Phase 8.4)
 
 **Last Updated:** `2026-12-28`  
-**Status:** **`PENDING VALIDATION-SPLIT EXECUTION`** (clean `valid/` split is in Google Colab, not on local `C:`).
+**Production Decision:** **Keep `DENTAL_MODEL_CONFIDENCE = 0.25`**
 
 ---
 
-## 1. Current Approved Server Configuration
+## 1. Current Production Configuration (Verified in Code)
 
-- **Provisional threshold (`DENTAL_MODEL_CONFIDENCE`):** **`0.25`** (unchanged)
-- **NMS IoU threshold (`DENTAL_MODEL_IOU`):** **`0.45`** (unchanged)
-- **Per-class overrides (`DENTAL_MODEL_CONFIDENCE_D`, `DENTAL_MODEL_CONFIDENCE_d`):** Supported in backend; currently unset.
-- **Test-set protection:** The `test/` split is **never** used for threshold tuning.
+- **Production confidence threshold (`DENTAL_MODEL_CONFIDENCE`):** **`0.25`** (`backend/app/core/config.py`, `.env.example`, `model_service.py`)
+- **NMS IoU threshold (`DENTAL_MODEL_IOU`):** **`0.45`**
+- **Per-class overrides (`DENTAL_MODEL_CONFIDENCE_D`, `DENTAL_MODEL_CONFIDENCE_d`):** Unset (no silent override).
+- **UI policy:** Displays server-approved threshold `0.25` read-only.
+- **Test-set separation:** Historical Phase 7 test metrics (`mAP@0.5: 0.8066`, `D AP@0.5: 0.9137`, `d AP@0.5: 0.6994`) are kept strictly separate and were **never** used to select thresholds.
 
 ---
 
-## 2. Thresholds Queued for Validation-Only Evaluation
+## 2. Reported Phase 8.4 Validation-Set Evidence (201 Validation Images)
 
-Script ready: [analyze_validation_thresholds.py](../scripts/analyze_validation_thresholds.py) (contains a hard path guard refusing any `test` directory).
+The following project evidence is recorded from the Phase 8.4 validation-only threshold analysis *(note: the raw sweep JSON artifact is not stored inside this local Windows workspace, so only the verified project-reported figures are cited below — no intermediate thresholds are fabricated)*:
 
-Evaluates **`[0.15, 0.25, 0.35, 0.50, 0.65]`** on **`clean_dataset/valid/`** (`201` images) at `IoU = 0.50` matching:
+| Threshold | F1 Score | Misses | Notes |
+| :---: | ---: | ---: | --- |
+| **`0.25` (Selected)** | **`0.8632`** | **`20`** | Precision **`0.7785`**, Recall **`0.9685`** |
+| `0.65` (Not selected) | `0.8934` | `69` | Missed **`11` of `36`** Class `d` cases |
 
-| Threshold | Overall P / R / F1 / Det. | Class `D` P / R / F1 / Det. | Class `d` P / R / F1 / Det. | Status |
-| :---: | :---: | :---: | :---: | :---: |
-| `0.15` | `PENDING` | `PENDING` | `PENDING` | Awaiting `valid/` |
-| `0.25` | `PENDING` | `PENDING` | `PENDING` | Awaiting `valid/` |
-| `0.35` | `PENDING` | `PENDING` | `PENDING` | Awaiting `valid/` |
-| `0.50` | `PENDING` | `PENDING` | `PENDING` | Awaiting `valid/` |
-| `0.65` | `PENDING` | `PENDING` | `PENDING` | Awaiting `valid/` |
+### Why `0.25` Remains the Production Threshold
 
-> **Honesty rule:** No precision, recall, F1, or detection values have been fabricated. Execute in Google Colab:
-> ```bash
-> python analyze_validation_thresholds.py \
->   --weights /content/drive/MyDrive/AI-Dental-Assessment-System/Phase7/best.pt \
->   --valid-root /content/dental_audit/clean_dataset/valid \
->   --output /content/validation_threshold_analysis.json
-> ```
+Although `0.65` yields a higher aggregate F1 score (`0.8934` vs `0.8632`), it increases missed detections sharply from **`20` to `69`**, including **`11 / 36` (`~30.6%`) of primary-tooth (`d`) examples**. In an academic dental screening/decision-support prototype requiring independent professional review, preserving high recall (`0.9685` at `0.25`) is prioritized over suppressing borderline `d`/`D` regions.
+
+---
+
+## 3. Reproducible Sweep Script
+
+To re-run the full `[0.15, 0.25, 0.35, 0.50, 0.65]` sweep in Colab against `clean_dataset/valid/` (hard guard refuses any `test/` path):
+
+```bash
+python scripts/analyze_validation_thresholds.py \
+  --weights /content/drive/MyDrive/AI-Dental-Assessment-System/Phase7/best.pt \
+  --valid-root /content/dental_audit/clean_dataset/valid \
+  --output /content/validation_threshold_analysis.json
+```
+
+> Confidence scores are model detection scores, **not** calibrated clinical probabilities of disease.

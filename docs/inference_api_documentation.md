@@ -52,8 +52,19 @@ Streams the annotated JPEG prediction image safely from `storage/predictions/` u
 | --- | --- | --- |
 | `DENTAL_MODEL_PATH` | `../ai_model/models/baseline_yolov8s_best.pt` | Server-controlled path to checkpoint (never user-supplied) |
 | `DENTAL_MODEL_DEVICE` | `auto` | `auto`, `cpu`, or `cuda` |
-| `DENTAL_MODEL_CONFIDENCE` | `0.25` | Provisional default confidence threshold |
+| `DENTAL_MODEL_CONFIDENCE` | `0.25` | Approved production confidence threshold (retained per Phase 8.4 validation analysis) |
 | `DENTAL_MODEL_IOU` | `0.45` | NMS IoU threshold |
 | `DENTAL_MODEL_IMGSZ` | `640` | Inference image size matching training |
 | `DENTAL_MODEL_CONFIDENCE_D` | unset | Optional validation-tuned threshold override for Class `D` |
 | `DENTAL_MODEL_CONFIDENCE_d` | unset | Optional validation-tuned threshold override for Class `d` |
+
+---
+
+## PDF Assessment Report Behavior (Phase 8.6.1 Update)
+
+`POST /api/v1/reports` generates non-diagnostic ReportLab PDFs containing:
+- Case metadata, original uploaded image, annotated AI prediction image (when available)
+- Model name (`YOLOv8s`), version (`baseline_phase7`), device, threshold (`0.25`), latency, `D`/`d` counts, individual boxes & confidence scores
+- Exact `D`/`d` legend (`D = permanent-tooth category`, `d = primary-tooth category`)
+- Phase 7 test evaluation reference, dataset citation, reviewer notes, and mandatory professional-review disclaimer
+- **Removed (Phase 8.6.1):** Case-linked `"Educational Treatment-Planning Information (Non-Prescriptive)"` / `"Possible Early-Stage Decay"` sections are **never** attached to generated assessment reports because the AI model does not classify decay stage, severity, or treatment needs.

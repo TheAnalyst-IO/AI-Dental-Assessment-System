@@ -116,7 +116,7 @@ export function ReportsPage() {
         <EmptyState
           icon={<FileText className="h-5 w-5" />}
           title="No PDF reports generated yet"
-          description="Select a saved case above to create a structured academic PDF report with disclaimers and educational information."
+          description="Select a saved case above to create a structured academic PDF report with model details (when available) and non-diagnostic disclaimers."
         />
       ) : (
         <Card className="overflow-hidden">

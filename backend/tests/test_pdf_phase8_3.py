@@ -160,6 +160,16 @@ def test_pdf_report_all_detection_scenarios(
 
         for expected in expected_substrings:
             assert expected.lower() in text.lower(), f"[{scenario}] Missing '{expected}' in PDF text"
+
+        # Phase 8.6.1 safety check: no unsupported decay-stage or case-linked treatment content
+        forbidden_phrases = [
+            "possible early-stage decay",
+            "educational treatment-planning information",
+            "fluoride-based remineralization",
+            "general care considerations",
+        ]
+        for forbidden in forbidden_phrases:
+            assert forbidden not in text.lower(), f"[{scenario}] Forbidden wording remained in PDF: '{forbidden}'"
     finally:
         model_service._model = None
         model_service._available = False

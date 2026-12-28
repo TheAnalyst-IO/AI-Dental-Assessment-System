@@ -187,7 +187,7 @@ export function DashboardPage() {
             </div>
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
               <dt className="text-slate-500">Target Task</dt>
-              <dd className="font-medium text-slate-800">Object Detection (d / D)</dd>
+              <dd className="font-medium text-slate-800">Object Detection (D / d)</dd>
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-slate-500">Evaluation Metrics</dt>

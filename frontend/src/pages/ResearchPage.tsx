@@ -1,5 +1,5 @@
 import { BookOpen, Database, ExternalLink, ShieldAlert } from 'lucide-react';
-import { Badge, Card, PageHeader, StatusNotice } from '../components/UiPrimitives';
+import { Badge, Card, PageHeader } from '../components/UiPrimitives';
 import { CLINICAL_SOURCES, DATASET_METADATA, VERIFIED_PAPERS } from '../data/verifiedResearch';
 
 export function ResearchPage() {
@@ -104,11 +104,117 @@ export function ResearchPage() {
         </div>
       </Card>
 
-      <StatusNotice tone="info" title="Separate Dataset Audit Required Before Training">
-        The ~3.0 GiB ZIP archives are kept off the local system drive (<code>C:</code> has &lt; 5 GiB free). Use{' '}
-        <code>ai_model/preprocessing/inspect_dataset.py</code> on an external drive or cloud notebook (documented
-        in <code>docs/dataset_audit_workflow.md</code>) before starting model training.
-      </StatusNotice>
+      {/* Trained YOLOv8s Baseline Model (Phase 7) */}
+      <Card className="p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Database className="h-5 w-5 text-sky-600" />
+            <h2 className="text-base font-semibold text-slate-900">
+              Trained YOLOv8s Baseline Model (baseline_phase7)
+            </h2>
+          </div>
+          <Badge tone="emerald">Trained — Academic Prototype</Badge>
+        </div>
+
+        <p className="text-sm text-slate-700">
+          This application integrates a <strong>trained YOLOv8s object-detection baseline</strong> initialized
+          from pretrained YOLOv8s weights and fine-tuned on the cleaned Zenodo dental caries dataset in Phase 7.
+          It is an academic research prototype and is <strong>not</strong> clinically validated.
+        </p>
+
+        <dl className="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-3 lg:grid-cols-6">
+          <div>
+            <dt className="text-xs font-medium text-slate-500">Architecture</dt>
+            <dd className="mt-1 font-semibold text-slate-900">YOLOv8s</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-medium text-slate-500">Epochs</dt>
+            <dd className="tabular-nums mt-1 font-semibold text-slate-900">69 (best: 49)</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-medium text-slate-500">Image Size</dt>
+            <dd className="tabular-nums mt-1 font-semibold text-slate-900">640 px</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-medium text-slate-500">Class Mapping</dt>
+            <dd className="mt-1 font-mono text-xs font-semibold text-slate-900">0 = D, 1 = d</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-medium text-slate-500">Threshold</dt>
+            <dd className="tabular-nums mt-1 font-semibold text-slate-900">0.25</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-medium text-slate-500">Framework License</dt>
+            <dd className="mt-1 text-xs font-semibold text-slate-900">AGPL-3.0 (Ultralytics)</dd>
+          </div>
+        </dl>
+
+        <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+            <h3 className="text-xs font-semibold text-slate-900">
+              Phase 7 Test-Split Results (Held-Out — Never Used for Tuning)
+            </h3>
+            <table className="mt-2 w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="py-1.5 pr-2">Subset</th>
+                  <th className="py-1.5 pr-2">Precision</th>
+                  <th className="py-1.5 pr-2">Recall</th>
+                  <th className="py-1.5 pr-2">mAP / AP@0.5</th>
+                  <th className="py-1.5">0.5:0.95</th>
+                </tr>
+              </thead>
+              <tbody className="tabular-nums divide-y divide-slate-100">
+                <tr>
+                  <td className="py-1.5 pr-2 font-medium text-slate-800">Overall</td>
+                  <td className="py-1.5 pr-2">0.7790</td>
+                  <td className="py-1.5 pr-2">0.7681</td>
+                  <td className="py-1.5 pr-2">0.8066</td>
+                  <td className="py-1.5">0.6416</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 pr-2 font-medium text-sky-800">Class D (Perm.)</td>
+                  <td className="py-1.5 pr-2">0.8424</td>
+                  <td className="py-1.5 pr-2">0.8695</td>
+                  <td className="py-1.5 pr-2">0.9137</td>
+                  <td className="py-1.5">0.7223</td>
+                </tr>
+                <tr>
+                  <td className="py-1.5 pr-2 font-medium text-amber-800">Class d (Prim.)</td>
+                  <td className="py-1.5 pr-2">0.7157</td>
+                  <td className="py-1.5 pr-2">0.6667</td>
+                  <td className="py-1.5 pr-2">0.6994</td>
+                  <td className="py-1.5">0.5608</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div className="rounded-xl border border-sky-200 bg-sky-50/50 p-4">
+            <h3 className="text-xs font-semibold text-sky-900">
+              Phase 8.4 Validation-Split Threshold Analysis (Separate from Test)
+            </h3>
+            <p className="mt-1.5 text-xs text-slate-700">
+              Reported validation analysis (201 images) compared candidate confidence thresholds without
+              touching the test split:
+            </p>
+            <ul className="mt-2 space-y-1 text-xs text-slate-800">
+              <li>
+                <strong>0.25 (kept for production):</strong> F1 <code>0.8632</code>, Precision{' '}
+                <code>0.7785</code>, Recall <code>0.9685</code>, <code>20</code> misses.
+              </li>
+              <li>
+                <strong>0.65 (not selected):</strong> F1 <code>0.8934</code>, <code>69</code> misses
+                (including <code>11</code> of <code>36</code> <code>d</code> cases).
+              </li>
+            </ul>
+            <p className="mt-2 text-[11px] text-slate-600">
+              Threshold <code>0.25</code> is retained to reduce missed <code>d</code>/<code>D</code> regions
+              in this research prototype.
+            </p>
+          </div>
+        </div>
+      </Card>
 
       {/* Verified Papers */}
       <Card className="p-6">
