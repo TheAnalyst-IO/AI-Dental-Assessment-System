@@ -1,0 +1,64 @@
+{
+  "audit_status": "pending_external_execution",
+  "generated_at_utc": "2026-12-22T18:05:18Z",
+  "reason_not_executed_locally": "No external drive is attached and local workstation drives lack safe free space for downloading and extracting Benchmarking Dataset.zip (1.46 GiB compressed, ~3+ GiB with extraction). Use Option B (Google Colab) via ai_model/research/phase6_colab_dataset_audit.ipynb.",
+  "workstation_environment_verified": {
+    "os": "Windows",
+    "python_version": "3.9.13",
+    "torch_version": "2.8.0+cpu",
+    "cuda_available": false,
+    "drives_free_gb": {
+      "C": 0.71,
+      "D": 2.32,
+      "E": 1.1
+    },
+    "external_drive_detected": false
+  },
+  "dataset_metadata_verified": {
+    "title": "Annotated intraoral image dataset for dental caries detection",
+    "zenodo_record_id": 14827784,
+    "doi": "https://doi.org/10.5281/zenodo.14827784",
+    "api_url": "https://zenodo.org/api/records/14827784",
+    "dataset_license": "CC BY 4.0",
+    "accompanying_paper_doi": "https://doi.org/10.1038/s41597-025-05647-9",
+    "accompanying_paper_license": "CC BY-NC-ND 4.0",
+    "selected_archive": "Benchmarking Dataset.zip",
+    "selected_archive_bytes": 1569536122,
+    "selected_archive_md5": "852520f16faf65f4704ee06bd82561fa",
+    "declared_total_images_from_paper_and_zenodo": 6313,
+    "expected_labels": {
+      "d": "Primary tooth with visible decay (suspected affected tooth)",
+      "D": "Permanent tooth with visible decay (suspected affected tooth)"
+    }
+  },
+  "splits": {
+    "train": null,
+    "valid": null,
+    "test": null
+  },
+  "overall": {
+    "total_images": null,
+    "usable_images": null,
+    "corrupt_images": null,
+    "image_formats": null,
+    "missing_yolo_labels": null,
+    "orphan_yolo_labels": null,
+    "empty_yolo_labels": null,
+    "invalid_yolo_boxes": null,
+    "clipped_yolo_boxes": null,
+    "class_box_counts": null,
+    "detected_class_names": null,
+    "pascal_object_label_counts": null,
+    "labelme_label_counts": null,
+    "box_normalized_area_stats": null,
+    "exact_duplicate_groups_within_split": null,
+    "exact_duplicate_groups_across_splits": null,
+    "near_duplicate_cross_split_pairs_dhash": null,
+    "heuristic_subject_tokens_across_splits": null,
+    "participant_leakage_verifiable": false,
+    "participant_leakage_note": "Pending dataset extraction. Unless an official participant/subject ID mapping table exists inside the archive, participant-level leakage cannot be formally verified."
+  },
+  "saved_sample_visualizations": [],
+  "saved_charts": [],
+  "model_training_allowed": false
+}

@@ -1,0 +1,45 @@
+{
+  "validation_status": "pending_sample_transfer",
+  "checked_at_utc": "2026-12-28T10:03:00Z",
+  "reason_pending": "clean_dataset/valid/images and clean_dataset/valid/labels reside in Google Colab (not locally on this Windows workstation). Only pre-rendered preview JPEGs exist inside Downloads evidence zips, not clean unannotated inputs with YOLO labels.",
+  "model_checkpoint_unchanged": {
+    "path": "ai_model/models/baseline_yolov8s_best.pt",
+    "size_bytes": 22522858,
+    "sha256": "8d41fd991c51af1cea18afa60a6cb6a0ab717d1e509ccca66fe3b20be4280086",
+    "class_mapping": {
+      "0": "D",
+      "1": "d"
+    }
+  },
+  "identified_candidate_validation_images_from_manifest": {
+    "source": "Downloads/phase6_4_1_bbox_recovery_evidence (1).zip -> docs/clean_dataset_manifest.csv",
+    "valid_split_counts": {
+      "total": 201,
+      "D_only": 179,
+      "d_only": 6,
+      "both_D_and_d": 16
+    },
+    "candidates": {
+      "D_only": {
+        "image": "anonymous-frontalView-1727759245618.jpg",
+        "label": "anonymous-frontalView-1727759245618.txt",
+        "D": 1,
+        "d": 0
+      },
+      "d_only": {
+        "image": "anonymous-frontalView-1727096382517.jpg",
+        "label": "anonymous-frontalView-1727096382517.txt",
+        "D": 0,
+        "d": 1
+      },
+      "both_D_and_d": {
+        "image": "anonymous_003-007-1044-00_1731313465914_Mandibular_View.jpg",
+        "label": "anonymous_003-007-1044-00_1731313465914_Mandibular_View.txt",
+        "D": 2,
+        "d": 2
+      }
+    }
+  },
+  "samples": [],
+  "real_dental_validation_completed": false
+}

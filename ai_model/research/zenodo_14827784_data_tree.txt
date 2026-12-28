@@ -1,0 +1,103 @@
+├───Benchmarking Dataset
+│   ├───test
+│   │   ├───coco
+│   │   ├───images
+│   │   ├───labelme
+│   │   ├───pascal
+│   │   └───yolo
+│   ├───train
+│   │   ├───coco
+│   │   ├───images
+│   │   ├───labelme
+│   │   ├───pascal
+│   │   └───yolo
+│   └───valid
+│       ├───coco
+│       ├───images
+│       ├───labelme
+│       ├───pascal
+│       └───yolo
+└───Dataset
+    ├───Annotations
+    │   ├───Darknet_YOLO
+    │   │   ├───no_retractors
+    │   │   │   ├───Frontal
+    │   │   │   ├───Left_Lateral
+    │   │   │   ├───Mandibular
+    │   │   │   ├───Maxillary_Occlusal
+    │   │   │   └───Right_Lateral
+    │   │   ├───pilot
+    │   │   │   ├───Frontal
+    │   │   │   ├───Left_Lateral
+    │   │   │   ├───Mandibular
+    │   │   │   ├───Maxillary_Occlusal
+    │   │   │   └───Right_Lateral
+    │   │   └───retractors
+    │   │       ├───Frontal
+    │   │       ├───Left_Lateral
+    │   │       ├───Mandibular
+    │   │       ├───Maxillary_Occlusal
+    │   │       └───Right_Lateral
+    │   ├───Labelme
+    │   │   ├───no_retractors
+    │   │   │   ├───Frontal
+    │   │   │   ├───Left_Lateral
+    │   │   │   ├───Mandibular
+    │   │   │   ├───Maxillary_Occlusal
+    │   │   │   └───Right_Lateral
+    │   │   ├───pilot
+    │   │   │   ├───Frontal
+    │   │   │   ├───Left_Lateral
+    │   │   │   ├───Mandibular
+    │   │   │   ├───Maxillary_Occlusal
+    │   │   │   └───Right_Lateral
+    │   │   └───retractors
+    │   │       ├───Frontal
+    │   │       ├───Left_Lateral
+    │   │       ├───Mandibular
+    │   │       ├───Maxillary_Occlusal
+    │   │       └───Right_Lateral
+    │   ├───MS_coco
+    │   └───pascal-voc
+    │       ├───no_retractors
+    │       │   ├───Frontal
+    │       │   ├───Left_Lateral
+    │       │   ├───Mandibular
+    │       │   ├───Maxillary_Occlusal
+    │       │   └───Right_Lateral
+    │       ├───pilot
+    │       │   ├───Frontal
+    │       │   ├───Left_Lateral
+    │       │   ├───Mandibular
+    │       │   ├───Maxillary_Occlusal
+    │       │   └───Right_Lateral
+    │       └───retractors
+    │           ├───Frontal
+    │           ├───Left_Lateral
+    │           ├───Mandibular
+    │           ├───Maxillary_Occlusal
+    │           └───Right_Lateral
+    └───Images
+        ├───no_retractors
+        │   ├───Frontal
+        │   │   └───Frontal
+        │   ├───Left_Lateral
+        │   │   └───Left_Lateral
+        │   ├───Mandibular
+        │   │   └───Mandibular
+        │   ├───Maxillary_Occlusal
+        │   │   └───Maxillary_Occlusal
+        │   └───Right_Lateral
+        │       └───Right_Lateral
+        ├───pilot
+        │   ├───Frontal
+        │   ├───Left_Lateral
+        │   ├───Mandibular
+        │   ├───Maxillary_Occlusal
+        │   └───Right_Lateral
+        └───retractors
+            ├───Frontal
+            ├───Left_Lateral
+            ├───Mandibular
+            ├───Maxillary_Occlusal
+            └───Right_Lateral
