@@ -45,7 +45,7 @@ def create_app() -> FastAPI:
         version=settings.app_version,
         description=(
             f"{CLINICAL_DISCLAIMER}\n\n"
-            "REST API powering AI-assisted dental caries image assessment (pending model training), "
+            "REST API powering AI-assisted dental image assessment with trained YOLOv8s baseline_phase7 model, "
             "2D virtual dental simulation, educational treatment-planning support, and case management."
         ),
         lifespan=lifespan,

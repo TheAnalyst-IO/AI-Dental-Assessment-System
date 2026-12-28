@@ -1,0 +1,6 @@
+# Model inference dependencies (install in addition to requirements.txt)
+# Verified locally: torch 2.16.0+cpu, ultralytics 8.4.264 (Python 3.12)
+# User workstation previously: torch 2.8.0+cpu, ultralytics 8.4.262
+# Ultralytics is AGPL-3.0 or Enterprise licence - see docs/model_license.md
+torch>=2.0
+ultralytics>=8.4,<9.0

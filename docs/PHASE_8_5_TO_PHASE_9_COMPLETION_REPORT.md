@@ -144,3 +144,17 @@ In the initial `zero_detections.pdf`, `Dataset Reference & Important Clinical Di
 8. [x] **Saved Case (`/cases`)** — Verified SQLite persistence (read-only count confirmation on clean start + E2E round-trip).
 9. [x] **PDF Export (`/reports`)** — All 5 distinct PDFs visually inspected; zero decay-stage/treatment recommendations; footer `KeepTogether` fix verified.
 10. [x] **Non-Diagnostic Disclaimer & Licensing** — Exact disclaimer and separate `CC BY 4.0` (dataset) / `CC BY-NC-ND 4.0` (paper) / `AGPL-3.0` (Ultralytics framework) verified.
+
+---
+
+## J. Muse Phase 9 Independent Verification (2026-12-28, origin/main 67b36e3)
+
+Local Muse commit 73228d5 was superseded by Antigravity/user pushed 67b36e3 (15 files differ); local reset to origin/main.
+
+- Checkpoint SHA-256 exact match: `8d41fd991c51af1cea18afa60a6cb6a0ab717d1e509ccca66fe3b20be4280086`, 22,522,858 bytes, class mapping {0:D,1:d}, threshold 0.25 in config/status/UI/PDF.
+- Backend pytest 19/19 passed; TypeScript 0 errors; Vitest 9/9; production build exit 0 (chunk warning only).
+- Clean-start: uvicorn health ok, database connected, model ready CPU; Vite served DentalAI title HTTP 200.
+- Genuine validation-image API assessments (test split not used): D-only 2D/0d 1213.4ms; d-only 0D/1d 1013.3ms; mixed 2D/2d 486.1ms; zero-detection 0/0 360.0ms with not-healthy wording. All visualizations HTTP 200.
+- PDF generated from zero-detection assessment: 130,169 bytes, threshold/metrics/dataset/disclaimer present, no early-stage/severity/treatment section.
+- Playwright: no committed config/tests in repo; ad-hoc Chromium smoke of production build PASS, zero page errors (backend absent in smoke, /api 404 expected). Committed e2e suite remains a gap.
+- Dependency fix: added `backend/requirements-model.txt` (torch/ultralytics, AGPL note); fixed stale OpenAPI pending-training wording.
